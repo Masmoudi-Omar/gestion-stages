@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{enseignant/fragments :: head(${edition ? 'Modifier une réunion' : 'Nouvelle réunion'})}"></head>
+<body>
+<header th:replace="~{enseignant/fragments :: entete(${enseignant}, 'etudiants')}"></header>
+<main>
+    <p class="meta">
+        <a class="lien" th:href="@{/enseignant}">← Mes étudiants</a> ·
+        <a class="lien" th:href="@{/enseignant/stage/{id}/reunions(id=${stage.id})}">Réunions du stage</a>
+    </p>
+    <h1 th:text="${edition ? 'Modifier une réunion' : 'Nouvelle réunion'}">Réunion</h1>
+    <p class="sous-titre"
+       th:text="|${stage.sujet} — ${stage.etudiant.prenom} ${stage.etudiant.nom}|">sujet — étudiant</p>
+
+    <!--
+      th:object associe le formulaire au Reunion du modèle ; th:field génère
+      name, id et value (ou l'option sélectionnée) et th:action ajoute le
+      champ caché _csrf. formAction vaut .../nouvelle ou .../modifier.
+    -->
+    <form th:action="@{${formAction}}" th:object="${reunion}" method="post" class="carte">
+        <div class="champ">
+            <label for="dateReunion">Date de la réunion *</label>
+            <input type="date" id="dateReunion" th:field="*{dateReunion}"
+                   th:classappend="${#fields.hasErrors('dateReunion')} ? 'invalide' : ''">
+            <span class="erreur-champ" th:if="${#fields.hasErrors('dateReunion')}"
+                  th:errors="*{dateReunion}">La date est obligatoire</span>
+        </div>
+
+        <div class="champ">
+            <label for="modalite">Modalité</label>
+            <select id="modalite" th:field="*{modalite}">
+                <option value="">— Non précisée —</option>
+                <option value="presentiel">Présentiel</option>
+                <option value="visioconference">Visioconférence</option>
+                <option value="telephone">Téléphone</option>
+            </select>
+            <span class="erreur-champ" th:if="${#fields.hasErrors('modalite')}"
+                  th:errors="*{modalite}"></span>
+        </div>
+
+        <div class="champ">
+            <label for="compteRendu">Compte rendu</label>
+            <textarea id="compteRendu" th:field="*{compteRendu}" rows="6"></textarea>
+            <span class="erreur-champ" th:if="${#fields.hasErrors('compteRendu')}"
+                  th:errors="*{compteRendu}"></span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primaire"
+                    th:text="${edition ? 'Enregistrer les modifications' : 'Ajouter la réunion'}">Enregistrer</button>
+            <a class="btn" th:href="@{/enseignant/stage/{id}/reunions(id=${stage.id})}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{enseignant/fragments :: head(${edition ? 'Modifier une observation' : 'Nouvelle observation'})}"></head>
+<body>
+<header th:replace="~{enseignant/fragments :: entete(${enseignant}, 'etudiants')}"></header>
+<main>
+    <p class="meta">
+        <a class="lien" th:href="@{/enseignant}">← Mes étudiants</a> ·
+        <a class="lien" th:href="@{/enseignant/stage/{id}(id=${stage.id})}">Fiche du stage</a>
+    </p>
+    <h1 th:text="${edition ? 'Modifier une observation' : 'Nouvelle observation'}">Observation</h1>
+    <p class="sous-titre"
+       th:text="|${stage.sujet} — ${stage.etudiant.prenom} ${stage.etudiant.nom}|">sujet — étudiant</p>
+
+    <!-- Formulaire d'ajout ou de modification d'une observation / recommandation. -->
+    <form th:action="@{${formAction}}" th:object="${observation}" method="post" class="carte">
+        <div class="champ">
+            <label for="type">Type</label>
+            <select id="type" th:field="*{type}">
+                <option value="observation">Observation</option>
+                <option value="recommandation">Recommandation</option>
+            </select>
+            <span class="erreur-champ" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
+        </div>
+
+        <div class="champ">
+            <label for="contenu">Contenu *</label>
+            <textarea id="contenu" th:field="*{contenu}" rows="7"
+                      th:classappend="${#fields.hasErrors('contenu')} ? 'invalide' : ''"></textarea>
+            <span class="erreur-champ" th:if="${#fields.hasErrors('contenu')}"
+                  th:errors="*{contenu}">Le contenu est obligatoire (2 caractères minimum)</span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primaire"
+                    th:text="${edition ? 'Enregistrer les modifications' : 'Ajouter l’observation'}">Enregistrer</button>
+            <a class="btn" th:href="@{/enseignant/stage/{id}(id=${stage.id})}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
