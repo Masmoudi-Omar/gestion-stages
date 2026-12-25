@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph hote["Machine hote (Docker Desktop)"]
+        navigateur["Navigateur<br/>http://localhost (Angular)<br/>http://localhost:8080 (SSR)"]
+
+        subgraph compose["docker compose : reseau bridge, 3 conteneurs"]
+            subgraph frontend["frontend (nginx:alpine) - port 80:80"]
+                nginx["Angular dist/ + nginx.conf<br/>proxy /api vers backend:8080"]
+            end
+            subgraph backend["backend (eclipse-temurin:21-jre) - port 8080:8080"]
+                jar["app.jar<br/>Spring Boot 4.2.1<br/>SSR + API REST + DataInitializer"]
+            end
+            subgraph db["db (postgres:18)"]
+                pg[("PostgreSQL 18<br/>base gestion_stages")]
+                volume[("volume nomme pgdata<br/>/var/lib/postgresql")]
+            end
+        end
+    end
+
+    navigateur -->|"HTTP :80"| nginx
+    navigateur -->|"HTTP :8080<br/>/login /admin /enseignant"| jar
+    nginx -->|"proxy /api"| jar
+    jar -->|"JDBC :5432<br/>SPRING_DATASOURCE_URL"| pg
+    pg --- volume
