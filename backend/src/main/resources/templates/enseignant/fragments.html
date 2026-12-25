@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<!--
+  Fragments propres a l'espace enseignant (proprietaire : etudiant B).
+  Tant que le layout.html de l'etudiant C n'est pas fusionne, ces pages sont
+  autonomes : le style et l'entete sont definis ici. Quand le layout partage
+  sera disponible, seules les references de fragments de ce fichier changeront.
+-->
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titre} - Espace enseignant|">Espace enseignant</title>
+    <style>
+        :root { --bleu: #1d4ed8; --fond: #f5f7fb; --bord: #dbe2ef; --texte: #1f2937; --doux: #6b7280; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+               color: var(--texte); background: var(--fond); line-height: 1.5; }
+        .barre { background: #0f172a; color: #fff; padding: 0 24px; min-height: 58px;
+                 display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .barre .marque { font-weight: 700; letter-spacing: .02em; }
+        .barre nav { display: flex; gap: 6px; flex: 1; }
+        .barre nav a { color: #cbd5e1; text-decoration: none; padding: 8px 12px;
+                       border-radius: 6px; font-size: .92rem; }
+        .barre nav a:hover { background: #1e293b; color: #fff; }
+        .barre nav a.actif { background: var(--bleu); color: #fff; }
+        .barre .compte { font-size: .85rem; color: #cbd5e1; display: flex; align-items: center; gap: 12px; }
+        .barre .compte form { margin: 0; }
+        .barre .compte button { background: transparent; border: 1px solid #475569; color: #e2e8f0;
+                                padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: .82rem; }
+        main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 48px; }
+        h1 { font-size: 1.45rem; margin: 0 0 4px; }
+        .sous-titre { color: var(--doux); margin: 0 0 22px; font-size: .92rem; }
+        .carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px;
+                 padding: 20px; margin-bottom: 20px; }
+        .carte h2 { font-size: 1.05rem; margin: 0 0 14px; }
+        .filet { display: flex; justify-content: space-between; align-items: center;
+                 margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+        .filet h2 { margin: 0; }
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        th { text-align: left; color: var(--doux); font-weight: 600; font-size: .78rem;
+             text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px;
+             border-bottom: 1px solid var(--bord); }
+        td { padding: 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+        tr:last-child td { border-bottom: none; }
+        .badge { display: inline-block; padding: 2px 9px; border-radius: 999px;
+                 font-size: .74rem; font-weight: 600; }
+        .badge-type { background: #ede9fe; color: #5b21b6; margin-right: 6px; }
+        .statut-en_attente { background: #fef3c7; color: #92400e; }
+        .statut-en_cours { background: #dbeafe; color: #1e40af; }
+        .statut-termine { background: #d1fae5; color: #065f46; }
+        .statut-annule { background: #fee2e2; color: #991b1b; }
+        .statut-soumise { background: #e0e7ff; color: #3730a3; }
+        .statut-validee { background: #d1fae5; color: #065f46; }
+        .statut-rejetee { background: #fee2e2; color: #991b1b; }
+        .progression { height: 8px; min-width: 110px; background: #e5e7eb; border-radius: 999px;
+                       overflow: hidden; margin-bottom: 4px; }
+        .progression-remplie { height: 100%; background: var(--bleu); border-radius: 999px; }
+        .btn { display: inline-block; border: 1px solid var(--bord); background: #fff; color: var(--texte);
+               padding: 7px 13px; border-radius: 7px; font-size: .85rem; text-decoration: none;
+               cursor: pointer; font-weight: 500; font-family: inherit; line-height: 1.3; }
+        .btn:hover { background: #f8fafc; }
+        .btn-primaire { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+        .btn-primaire:hover { background: #1e40af; }
+        .btn-danger { color: #b91c1c; border-color: #fecaca; }
+        .btn-danger:hover { background: #fef2f2; }
+        .btn-petit { padding: 4px 9px; font-size: .78rem; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .actions form { margin: 0; display: inline; }
+        .message { background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46;
+                   padding: 10px 14px; border-radius: 8px; margin: 0 0 16px; }
+        .message-erreur { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+        .vide { color: var(--doux); font-style: italic; font-size: .9rem; margin: 0; }
+        .meta { color: var(--doux); font-size: .82rem; }
+        .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .lien { color: var(--bleu); text-decoration: none; }
+        .lien:hover { text-decoration: underline; }
+        .observation { border-top: 1px solid #eef2f7; padding: 12px 0; }
+        .observation:first-of-type { border-top: none; padding-top: 0; }
+        .observation p { margin: 8px 0 0; white-space: pre-wrap; }
+        .champ { margin-bottom: 16px; }
+        .champ label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 5px; }
+        .champ input, .champ select, .champ textarea { width: 100%; padding: 9px 11px;
+            border: 1px solid var(--bord); border-radius: 7px; font: inherit; font-size: .9rem;
+            background: #fff; color: var(--texte); }
+        .champ textarea { min-height: 120px; resize: vertical; }
+        .champ .invalide { border-color: #ef4444; background: #fff7f7; }
+        .erreur-champ { color: #b91c1c; font-size: .78rem; display: block; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<!--
+  Entete commune. Parametres : l'enseignant connecte et l'onglet actif.
+  Le bouton de deconnexion est un POST : Spring Security exige le jeton CSRF,
+  que th:action ajoute automatiquement dans le formulaire.
+-->
+<header th:fragment="entete(enseignant, actif)" class="barre">
+    <span class="marque">Gestion des stages</span>
+    <nav>
+        <a th:href="@{/enseignant}"
+           th:classappend="${actif == 'etudiants'} ? 'actif' : ''">Mes étudiants</a>
+    </nav>
+    <div class="compte">
+        <span th:text="|${enseignant.prenom} ${enseignant.nom}|">Enseignant</span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Déconnexion</button>
+        </form>
+    </div>
+</header>
+
+<!-- Messages flash envoyes par le controleur apres une redirection PRG. -->
+<div th:fragment="messages">
+    <p class="message" th:if="${message}" th:text="${message}">Message</p>
+    <p class="message message-erreur" th:if="${erreur}" th:text="${erreur}">Erreur</p>
+</div>
+
+</body>
+</html>
