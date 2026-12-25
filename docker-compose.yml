@@ -1,0 +1,55 @@
+# Pile complete du projet "Gestion des stages" : PostgreSQL, backend Spring Boot, frontend Angular.
+# Usage : docker compose up --build
+# Arret : docker compose down          (les donnees restent dans le volume pgdata)
+# Reset : docker compose down -v       (supprime aussi la base)
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gestion_stages
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      # PostgreSQL 18 attend le volume sur /var/lib/postgresql
+      # (PGDATA par defaut : /var/lib/postgresql/18/docker).
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gestion_stages"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Dans le reseau Docker, la base s'appelle "db" et non "localhost".
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gestion_stages
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # La base est conservee dans le volume : on met a jour le schema sans
+      # l'effacer a chaque demarrage (contrairement au create du profil local).
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # Cle de signature des jetons JWT. Vide = cle aleatoire a chaque demarrage.
+      # Pour une cle stable : JWT_SECRET=... docker compose up --build (32 caracteres mini).
+      JWT_SECRET: ${JWT_SECRET:-}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    # Le Dockerfile et la configuration nginx (proxy /api -> backend:8080)
+    # appartiennent a l'etudiant D.
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:
