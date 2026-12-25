@@ -5,6 +5,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +37,7 @@ public class UtilisateurServiceImpl implements IUtilisateurService {
     private PasswordEncoder passwordEncoder;
 
     @Override
+    @Secured("ROLE_ADMIN")
     public Personne creer(Personne personne) {
         // Avec un id, save() ecraserait un compte existant
         if (personne.getId() != null)
@@ -54,6 +56,7 @@ public class UtilisateurServiceImpl implements IUtilisateurService {
     }
 
     @Override
+    @Secured("ROLE_ADMIN")
     public Personne modifier(Personne personne) {
         Personne existant = findById(personne.getId());
         verifierUnicite(personne);
@@ -81,22 +84,26 @@ public class UtilisateurServiceImpl implements IUtilisateurService {
     }
 
     @Override
+    @Secured("ROLE_ADMIN")
     public void desactiver(Long id) {
         changerEtat(id, false);
     }
 
     @Override
+    @Secured("ROLE_ADMIN")
     public void activer(Long id) {
         changerEtat(id, true);
     }
 
     @Override
+    @Secured({ "ROLE_ADMIN", "ROLE_ENSEIGNANT" })
     public Personne findById(Long id) {
         return personneRepos.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Aucun compte avec l'id " + id));
     }
 
     @Override
+    @Secured({ "ROLE_ADMIN", "ROLE_ENSEIGNANT" })
     public List<Personne> findByRole(String role) {
         return personneRepos.findByRolesRoleOrderByNomAsc(role);
     }
