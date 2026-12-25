@@ -1,0 +1,7 @@
+# Contexte de build Docker : seuls pom.xml et src/ sont copies dans l'image.
+target/
+.mvn/
+mvnw
+mvnw.cmd
+*.iml
+.idea/
