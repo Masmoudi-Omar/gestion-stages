@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Affectation des encadrants</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h1 class="h3 mb-3">Affectation des encadrants</h1>
+
+    <div th:replace="~{fragments/messages :: messages}"></div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            Stages sans encadrant
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Sujet</th>
+                        <th>Etudiant</th>
+                        <th>Entreprise</th>
+                        <th>Periode</th>
+                        <th>Encadrant a affecter</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${stagesNonAffectes}">
+                        <td th:text="${s.sujet}"></td>
+                        <td>
+                            <span th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></span>
+                            <small class="text-muted d-block" th:text="${s.etudiant.matricule}"></small>
+                        </td>
+                        <td th:text="${s.entreprise != null} ? ${s.entreprise.raisonSociale} : 'Non affectee'"></td>
+                        <td class="text-nowrap">
+                            <span th:text="${#dates.format(s.dateDebut, 'dd/MM/yyyy')}"></span>
+                            &rarr;
+                            <span th:text="${#dates.format(s.dateFin, 'dd/MM/yyyy')}"></span>
+                        </td>
+                        <td>
+                            <form class="d-flex gap-2"
+                                  th:action="@{/admin/affectation/affecter}" method="post">
+                                <input type="hidden" name="idStage" th:value="${s.id}"/>
+                                <select name="idEnseignant" class="form-select form-select-sm" required>
+                                    <option value="">Choisir un enseignant</option>
+                                    <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                            th:text="${ens.prenom + ' ' + ens.nom + ' (' + ens.departement + ')'}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-success text-nowrap">Affecter</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(stagesNonAffectes)}">
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Tous les stages ont deja un encadrant.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            Tous les stages
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Sujet</th>
+                        <th>Etudiant</th>
+                        <th>Entreprise</th>
+                        <th>Encadrant</th>
+                        <th>Statut</th>
+                        <th>Annee</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${stages}">
+                        <td th:text="${s.sujet}"></td>
+                        <td th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></td>
+                        <td th:text="${s.entreprise != null} ? ${s.entreprise.raisonSociale} : 'Non affectee'"></td>
+                        <td>
+                            <span th:if="${s.encadrant != null}"
+                                  th:text="${s.encadrant.prenom + ' ' + s.encadrant.nom}"></span>
+                            <span th:if="${s.encadrant == null}" class="text-danger">Non affecte</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary badge-statut" th:text="${s.statut}"></span>
+                        </td>
+                        <td th:text="${s.anneeUniversitaire}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(stages)}">
+                        <td colspan="6" class="text-center text-muted py-4">Aucun stage enregistre.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

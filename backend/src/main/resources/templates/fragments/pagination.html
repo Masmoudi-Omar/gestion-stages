@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="pagination(page, motCle, action)"
+     th:with="courante=${page.number}, total=${page.totalPages}"
+     th:if="${page.totalElements > 0}" aria-label="Pagination">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <p class="text-muted mb-0">
+            <span th:text="${page.totalElements}"></span> resultat(s) &mdash;
+            page <span th:text="${courante + 1}"></span>
+            sur <span th:text="${total == 0 ? 1 : total}"></span>
+        </p>
+        <ul class="pagination mb-0" th:if="${total > 1}">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="${page.first} ? '#' : @{${action}(page=${courante - 1}, motCle=${motCle})}">Precedent</a>
+            </li>
+            <li class="page-item" th:each="p : ${#numbers.sequence(0, total - 1)}"
+                th:classappend="${p == courante} ? 'active'">
+                <a class="page-link" th:href="@{${action}(page=${p}, motCle=${motCle})}"
+                   th:text="${p + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="${page.last} ? '#' : @{${action}(page=${courante + 1}, motCle=${motCle})}">Suivant</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+</body>
+</html>

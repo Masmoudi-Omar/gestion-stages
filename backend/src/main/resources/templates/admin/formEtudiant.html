@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${creation} ? 'Nouvel etudiant' : 'Modifier un etudiant'">Formulaire etudiant</title>
+</head>
+<body>
+<div layout:fragment="content"
+     th:with="action=${creation} ? '/admin/etudiants/save' : '/admin/etudiants/update'">
+    <h1 class="h3 mb-3" th:text="${creation} ? 'Nouvel etudiant' : 'Modifier un etudiant'">Etudiant</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:object="${etudiant}" th:action="@{${action}}" method="post" novalidate>
+                <input type="hidden" th:if="${!creation}" th:field="*{id}"/>
+
+                <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="nom">Nom</label>
+                        <input type="text" id="nom" class="form-control"
+                               th:field="*{nom}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{nom}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="prenom">Prenom</label>
+                        <input type="text" id="prenom" class="form-control"
+                               th:field="*{prenom}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{prenom}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" class="form-control"
+                               th:field="*{email}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{email}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="username">Nom d'utilisateur</label>
+                        <input type="text" id="username" class="form-control"
+                               th:field="*{username}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{username}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="password">Mot de passe</label>
+                        <input type="password" id="password" class="form-control"
+                               th:field="*{password}" th:errorclass="is-invalid"
+                               th:placeholder="${creation} ? 'Obligatoire' : 'Laisser vide pour conserver'"/>
+                        <span class="red" th:errors="*{password}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="matricule">Matricule</label>
+                        <input type="text" id="matricule" class="form-control"
+                               th:field="*{matricule}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{matricule}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="filiere">Filiere</label>
+                        <input type="text" id="filiere" class="form-control"
+                               th:field="*{filiere}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{filiere}"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/etudiants}">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
