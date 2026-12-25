@@ -1,0 +1,21 @@
+flowchart TB
+    nav["Navigateur<br/>Administrateur, Enseignant"]
+    ang["Application Angular<br/>Étudiant stagiaire"]
+    subgraph back["Backend Spring Boot"]
+        c2["Chaîne 2 : pages<br/>formulaire + session + CSRF"]
+        c1["Chaîne 1 : /api/**<br/>JWT, sans session"]
+        mvc["controller<br/>@Controller"]
+        vues["templates Thymeleaf"]
+        rest["rest + dto<br/>@RestController"]
+        svc["service<br/>interfaces I…Service + implémentations"]
+        repo["repository<br/>JpaRepository"]
+        model["model<br/>entités JPA"]
+    end
+    db[("PostgreSQL 18")]
+    nav -->|"requête HTML"| c2 --> mvc
+    ang -->|"JSON + jeton"| c1 --> rest
+    mvc --> vues
+    mvc --> svc
+    rest --> svc
+    svc --> repo --> db
+    repo -.-> model
