@@ -41,8 +41,8 @@ One `<Entity>Repository` per entity, on top of the usual `save`, `findById`, `fi
 
 | Repository | Methods |
 | --- | --- |
-| `Personne` | `findByUsername` (Optional) |
-| `Etudiant`, `Enseignant` | `findByNomLikeIgnoreCase(motCle, pageable)` |
+| `Personne` | `findByUsername` (Optional), `findByRolesRoleOrderByNomAsc(role)` |
+| `Etudiant`, `Enseignant` | `findByNomLikeIgnoreCase(motCle, pageable)`; `Etudiant` also has `findByMatricule` (Optional) |
 | `Entreprise` | `findByRaisonSocialeLikeIgnoreCase(motCle, pageable)` |
 | `Stage` | `findByEtudiantOrderByDateDebutDesc`, `findByEtudiantAndStatut`, `findByEncadrant`, `findByEncadrantIsNull`, `countByStatut`, `countByEntreprise`, `countByEncadrant` |
 | `Etape` | `findByStageOrderByOrdreAsc` |
