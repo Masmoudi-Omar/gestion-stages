@@ -1,0 +1,68 @@
+classDiagram
+    direction TB
+    class SecurityConfig {
+        <<Configuration>>
+        +apiChain(HttpSecurity, JwtUtil, UserDetailsService) SecurityFilterChain
+        +ssrChain(HttpSecurity) SecurityFilterChain
+        +authenticationManager(AuthenticationConfiguration) AuthenticationManager
+        +passwordEncoder() PasswordEncoder
+    }
+    class JwtAuthFilter {
+        -JwtUtil jwtUtil
+        -UserDetailsService userDetailsService
+        #doFilterInternal(request, response, chain) void
+    }
+    class JwtUtil {
+        <<Component>>
+        -SecretKey cle
+        -long dureeMinutes
+        +generer(String username) String
+        +extraireUsername(String token) String
+    }
+    class AuthRestController {
+        <<RestController>>
+        -AuthenticationManager authenticationManager
+        -JwtUtil jwtUtil
+        +login(LoginRequest) ResponseEntity
+    }
+    class LoginRequest {
+        <<record>>
+        username
+        password
+    }
+    class LoginResponse {
+        <<record>>
+        token
+        username
+        roles
+    }
+    class UtilisateurDetailsService {
+        <<Service>>
+        -PersonneRepository personneRepos
+        +loadUserByUsername(String) UserDetails
+    }
+    class PersonneRepository {
+        <<interface>>
+        +findByUsername(String) Optional~Personne~
+    }
+    class UserDetailsService {
+        <<interface>>
+    }
+    class AuthenticationManager {
+        <<interface>>
+    }
+    class OncePerRequestFilter {
+        <<abstract>>
+    }
+    SecurityConfig ..> JwtAuthFilter : crée
+    SecurityConfig ..> AuthenticationManager : fournit
+    OncePerRequestFilter <|-- JwtAuthFilter
+    JwtAuthFilter --> JwtUtil
+    JwtAuthFilter --> UserDetailsService
+    AuthRestController --> JwtUtil
+    AuthRestController --> AuthenticationManager
+    AuthRestController ..> LoginRequest
+    AuthRestController ..> LoginResponse
+    AuthenticationManager ..> UserDetailsService : utilise
+    UserDetailsService <|.. UtilisateurDetailsService
+    UtilisateurDetailsService --> PersonneRepository
