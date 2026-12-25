@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <!-- Notre code : tout -->
+    <logger name="spring.stage" level="DEBUG"/>
+
+    <!-- Le reste : uniquement les avertissements -->
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.hibernate" level="WARN"/>
+
+    <!-- Sauf le SQL genere, utile pendant la phase modele -->
+    <logger name="org.hibernate.SQL" level="DEBUG"/>
+</configuration>

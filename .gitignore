@@ -1,0 +1,23 @@
+# --- Angular / Node (frontend) ---
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+.env
+.env.*
+
+# --- Java / Maven (backend has its own .gitignore too) ---
+target/
+*.class
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# --- OS ---
+Thumbs.db
+.DS_Store
