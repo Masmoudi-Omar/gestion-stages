@@ -10,6 +10,8 @@ import spring.stage.model.Personne;
  * Regles non respectees (username deja pris, mot de passe vide...) :
  * IllegalArgumentException, avec un message affichable dans le formulaire.
  * Id inconnu : NoSuchElementException.
+ *
+ * Ecriture reservee a ROLE_ADMIN, lecture a ROLE_ADMIN et ROLE_ENSEIGNANT.
  */
 public interface IUtilisateurService {
 

@@ -11,7 +11,9 @@ import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -25,6 +27,7 @@ import spring.stage.model.Role;
 // @Transactional : chaque test est annule a la fin, la base reste propre
 @SpringBootTest
 @Transactional
+@WithMockUser(roles = "ADMIN")
 class UtilisateurServiceTest {
 
     @Autowired
@@ -153,5 +156,23 @@ class UtilisateurServiceTest {
         assertEquals(List.of("Ayari", "Zribi"),
                 service.findByRole("ROLE_ENSEIGNANT").stream().map(Personne::getNom).toList());
         assertEquals(1, service.findByRole("ROLE_ADMIN").size());
+    }
+
+    @Test
+    @WithMockUser(roles = "ENSEIGNANT")
+    void enseignantPeutLireMaisPasModifier() {
+        assertTrue(service.findByRole("ROLE_ETUDIANT").isEmpty());
+
+        assertThrows(AccessDeniedException.class, () -> service.creer(etudiant("sami", "M001")));
+        assertThrows(AccessDeniedException.class, () -> service.modifier(etudiant("sami", "M001")));
+        assertThrows(AccessDeniedException.class, () -> service.desactiver(1L));
+        assertThrows(AccessDeniedException.class, () -> service.activer(1L));
+    }
+
+    @Test
+    @WithMockUser(roles = "ETUDIANT")
+    void etudiantNAccedePasAuxComptes() {
+        assertThrows(AccessDeniedException.class, () -> service.findById(1L));
+        assertThrows(AccessDeniedException.class, () -> service.findByRole("ROLE_ADMIN"));
     }
 }
