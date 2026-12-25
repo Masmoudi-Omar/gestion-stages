@@ -5,17 +5,25 @@ import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import spring.stage.security.JwtAuthFilter;
+import spring.stage.security.JwtUtil;
 
 /**
  * Securite de l'application.
@@ -28,6 +36,38 @@ import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    /**
+     * Chaine 1 : l'API REST consommee par Angular (jeton JWT, sans session).
+     * CSRF inutile ici : le navigateur n'envoie jamais le jeton tout seul.
+     */
+    @Bean
+    @Order(1)
+    public SecurityFilterChain apiChain(HttpSecurity http, JwtUtil jwtUtil,
+            UserDetailsService userDetailsService) throws Exception {
+        http
+            .securityMatcher("/api/**")
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/login").permitAll()
+                .anyRequest().hasRole("ETUDIANT"))
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, e) ->
+                        repondreErreur(response, 401, "Authentification requise"))
+                .accessDeniedHandler((request, response, e) ->
+                        repondreErreur(response, 403, "Acces refuse")))
+            .addFilterBefore(new JwtAuthFilter(jwtUtil, userDetailsService),
+                    UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    // Meme format d'erreur que le reste de l'API : {"message": ..., "statut": ...}
+    private void repondreErreur(HttpServletResponse response, int statut, String message) throws IOException {
+        response.setStatus(statut);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"message\":\"" + message + "\",\"statut\":" + statut + "}");
+    }
 
     /**
      * Chaine 2 : les pages Thymeleaf (formulaire de login + session).
@@ -66,6 +106,12 @@ public class SecurityConfig {
         else
             // l'etudiant utilise l'application Angular, pas ces pages
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
+    }
+
+    // Utilise par AuthRestController pour verifier username et password
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
 
     /**
