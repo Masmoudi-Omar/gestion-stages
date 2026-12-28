@@ -5,6 +5,15 @@ détail d'un stage, soumission des étapes, gestion des livrables et consultatio
 observations de l'encadrant. Elle consomme l'API REST Spring Boot (`/api/**`) via un
 proxy (nginx en Docker, `proxy.conf.json` en développement) : aucune configuration CORS.
 
+## Périmètre — acteur étudiant uniquement
+
+L'application Angular est l'interface **CSR** réservée à l'acteur *étudiant stagiaire*
+(`ROLE_ETUDIANT`), conformément au découpage du projet : SSR et CSR couvrent des acteurs
+différents, jamais les mêmes écrans. Les comptes administrateur (`ROLE_ADMIN`) et
+enseignant (`ROLE_ENSEIGNANT`) utilisent le back-office SSR Thymeleaf du backend
+(<http://localhost:8080>) : l'application refuse leur connexion (le rôle
+`ROLE_ETUDIANT` est obligatoire) et l'API `/api/**` leur répond `403`.
+
 ## Prérequis
 
 - Node.js 24+ et npm (ou Docker, voir plus bas : rien n'est requis sur la machine hôte).
