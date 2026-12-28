@@ -1,0 +1,193 @@
+{
+  "_comment": "Reponses d'exemple de l'API etudiant, alignees sur le jeu de donnees DataInitializer (compte sami / etud123). Les dates sont au format yyyy-MM-dd. Les dates de validation, de depot et de creation valent le jour de l'initialisation ou de l'operation (ici 2026-12-28).",
+  "auth": {
+    "POST /api/auth/login": {
+      "request": { "username": "sami", "password": "etud123" },
+      "response": {
+        "token": "eyJhbGciOiJIUzI1NiJ9.exemple.de.signature",
+        "username": "sami",
+        "roles": ["ROLE_ETUDIANT"]
+      }
+    }
+  },
+  "stages": {
+    "GET /api/stages": [
+      {
+        "id": 2,
+        "sujet": "Refonte du portail intranet",
+        "dateDebut": "2026-09-14",
+        "dateFin": "2027-06-30",
+        "statut": "EN_COURS",
+        "anneeUniversitaire": "2026/2027",
+        "progression": 40,
+        "entreprise": "TechnoSoft",
+        "villeEntreprise": "Sfax",
+        "encadrant": "Mona Trabelsi",
+        "etudiant": "Sami Ben Ali"
+      },
+      {
+        "id": 1,
+        "sujet": "Developpement d'une application web de gestion de stock",
+        "dateDebut": "2025-09-15",
+        "dateFin": "2026-06-30",
+        "statut": "TERMINE",
+        "anneeUniversitaire": "2025/2026",
+        "progression": 100,
+        "entreprise": "ACME Digital",
+        "villeEntreprise": "Tunis",
+        "encadrant": "Mona Trabelsi",
+        "etudiant": "Sami Ben Ali"
+      }
+    ],
+    "GET /api/stages/2": {
+      "id": 2,
+      "sujet": "Refonte du portail intranet",
+      "dateDebut": "2026-09-14",
+      "dateFin": "2027-06-30",
+      "statut": "EN_COURS",
+      "anneeUniversitaire": "2026/2027",
+      "progression": 40,
+      "entreprise": "TechnoSoft",
+      "villeEntreprise": "Sfax",
+      "encadrant": "Mona Trabelsi",
+      "etudiant": "Sami Ben Ali"
+    }
+  },
+  "etapes": {
+    "GET /api/stages/2/etapes": [
+      {
+        "id": 6,
+        "libelle": "Cadrage du sujet et analyse des besoins",
+        "ordre": 1,
+        "dateEcheance": null,
+        "statut": "VALIDEE",
+        "dateValidation": "2026-12-28",
+        "stageId": 2
+      },
+      {
+        "id": 7,
+        "libelle": "Conception et modelisation",
+        "ordre": 2,
+        "dateEcheance": null,
+        "statut": "VALIDEE",
+        "dateValidation": "2026-12-28",
+        "stageId": 2
+      },
+      {
+        "id": 8,
+        "libelle": "Developpement et implementation",
+        "ordre": 3,
+        "dateEcheance": null,
+        "statut": "SOUMISE",
+        "dateValidation": null,
+        "stageId": 2
+      },
+      {
+        "id": 9,
+        "libelle": "Tests et validation",
+        "ordre": 4,
+        "dateEcheance": null,
+        "statut": "EN_ATTENTE",
+        "dateValidation": null,
+        "stageId": 2
+      },
+      {
+        "id": 10,
+        "libelle": "Redaction du rapport final et preparation de la soutenance",
+        "ordre": 5,
+        "dateEcheance": null,
+        "statut": "EN_ATTENTE",
+        "dateValidation": null,
+        "stageId": 2
+      }
+    ],
+    "PUT /api/etapes/9/soumettre": {
+      "id": 9,
+      "libelle": "Tests et validation",
+      "ordre": 4,
+      "dateEcheance": null,
+      "statut": "SOUMISE",
+      "dateValidation": null,
+      "stageId": 2
+    }
+  },
+  "livrables": {
+    "GET /api/stages/2/livrables": [
+      {
+        "id": 1,
+        "titre": "Cahier des charges",
+        "description": "Premiere version du cahier des charges fonctionnel",
+        "lien": "https://exemple.tn/cahier-des-charges",
+        "dateDepot": "2026-12-28",
+        "stageId": 2
+      }
+    ],
+    "POST /api/livrables": {
+      "request": {
+        "titre": "Maquette",
+        "description": "Ecrans principaux",
+        "lien": "https://exemple.tn/maquette",
+        "stageId": 2
+      },
+      "response": {
+        "id": 2,
+        "titre": "Maquette",
+        "description": "Ecrans principaux",
+        "lien": "https://exemple.tn/maquette",
+        "dateDepot": "2026-12-28",
+        "stageId": 2
+      }
+    },
+    "PUT /api/livrables/2": {
+      "request": {
+        "titre": "Maquette v2",
+        "description": "Ecrans valides",
+        "lien": "https://exemple.tn/maquette-v2",
+        "stageId": 2
+      },
+      "response": {
+        "id": 2,
+        "titre": "Maquette v2",
+        "description": "Ecrans valides",
+        "lien": "https://exemple.tn/maquette-v2",
+        "dateDepot": "2026-12-28",
+        "stageId": 2
+      }
+    },
+    "DELETE /api/livrables/2": "204 No Content"
+  },
+  "observations": {
+    "GET /api/stages/2/observations": [
+      {
+        "id": 1,
+        "contenu": "Bon travail sur le cadrage. Poursuivre avec la maquette des ecrans principaux.",
+        "type": "recommandation",
+        "dateCreation": "2026-12-28",
+        "auteur": "Mona Trabelsi",
+        "stageId": 2
+      }
+    ]
+  },
+  "erreurs": {
+    "400_validation": {
+      "message": "Le titre doit contenir entre 2 et 100 caracteres",
+      "statut": 400
+    },
+    "401_sans_jeton": {
+      "message": "Authentification requise",
+      "statut": 401
+    },
+    "403_autre_etudiant": {
+      "message": "Ce stage ne vous appartient pas",
+      "statut": 403
+    },
+    "404_stage_inconnu": {
+      "message": "Aucun stage avec l'id 999",
+      "statut": 404
+    },
+    "409_etape_deja_soumise": {
+      "message": "Une etape ne peut etre soumise que si elle est EN_ATTENTE ou REJETEE",
+      "statut": 409
+    }
+  }
+}

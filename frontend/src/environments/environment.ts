@@ -2,7 +2,7 @@
 export const environment = {
   production: false,
   apiUrl: '/api',
-  // true : reponses simulees par le mock interceptor (developpement sans backend REST).
-  // Passer a false pour attaquer le vrai backend Spring Boot via proxy.conf.json.
-  useMock: true,
+  // false : l'application appelle l'API REST reelle via proxy.conf.json (backend sur :8080).
+  // Repasser a true pour demontrer l'interface sans backend (mock-backend.interceptor.ts).
+  useMock: false,
 };

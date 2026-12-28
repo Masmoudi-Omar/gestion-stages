@@ -17,16 +17,15 @@ npm install
 npm start          # ng serve -> http://localhost:4200
 ```
 
-Par défaut, `src/environments/environment.ts` a `useMock: true` : un intercepteur
-(`src/app/core/mock/mock-backend.interceptor.ts`) répond à toutes les routes `/api/**`
-avec les données de démonstration (compte `sami` / `etud123`, identique au jeu de
-données `DataInitializer`). L'application est donc démontrable sans backend REST.
+Par défaut, `src/environments/environment.ts` a `useMock: false` : l'application
+appelle l'API REST réelle. Lancer le backend Spring Boot (port 8080) à côté
+(`cd ../backend && .\mvnw.cmd spring-boot:run` ou Docker) ; `proxy.conf.json` relaie
+alors `/api` vers `http://localhost:8080`. Compte de démonstration : `sami` / `etud123`.
 
-Pour brancher le vrai backend Spring Boot (port 8080) :
-
-1. Lancer le backend (`cd ../backend && .\mvnw.cmd spring-boot:run` ou Docker).
-2. Dans `src/environments/environment.ts`, passer `useMock` à `false` — c'est le seul
-   changement. `proxy.conf.json` relaie alors `/api` vers `http://localhost:8080`.
+Pour démontrer l'interface **sans backend REST**, passer `useMock` à `true` — c'est le
+seul changement. Un intercepteur (`src/app/core/mock/mock-backend.interceptor.ts`)
+répond alors à toutes les routes `/api/**` avec les mêmes données de démonstration
+(alignées sur `DataInitializer`).
 
 > Les contrôleurs REST (`StageRestController`, `EtapeRestController`,
 > `LivrableRestController`, `ObservationRestController`) et les DTO vivent côté
@@ -67,7 +66,7 @@ Dates au format `yyyy-MM-dd`.
 
 ```text
 src/
-  environments/            environment.ts (dev, mock actif), environment.prod.ts (Docker, mock inactif)
+  environments/            environment.ts (dev, API réelle ; useMock: true = démo sans backend), environment.prod.ts (Docker, API réelle)
   app/
     core/
       auth.service.ts      login, stockage du jeton, session
