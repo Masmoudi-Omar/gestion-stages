@@ -1,0 +1,22 @@
+.section-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.section-entete .titre-section {
+  margin-bottom: 0;
+}
+
+.lien-section {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.texte-doux {
+  color: var(--texte-doux);
+  font-size: 0.92rem;
+}
