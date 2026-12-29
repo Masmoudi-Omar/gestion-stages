@@ -1,0 +1,54 @@
+<a class="fil-ariane" [routerLink]="['/stages', idStage]">← Retour au stage</a>
+
+<div class="page-entete">
+  <div>
+    <h1 class="titre-page">Observations</h1>
+    <p class="sous-titre-page">
+      @if (stage(); as s) {
+        {{ s.sujet }} · suivi et recommandations de votre encadrant
+      } @else {
+        Suivi et recommandations de votre encadrant
+      }
+    </p>
+  </div>
+</div>
+
+@if (chargement()) {
+  <div class="chargement">Chargement des observations…</div>
+}
+
+@if (erreur()) {
+  <div class="alerte alerte-erreur" role="alert">{{ erreur() }}</div>
+}
+
+@if (!chargement() && !erreur()) {
+  <div class="alerte alerte-info">
+    Les observations et recommandations sont rédigées par votre enseignant encadrant.
+  </div>
+
+  @if (observations().length === 0) {
+    <div class="etat-vide">
+      <h3>Aucune observation</h3>
+      <p>Votre encadrant n'a pas encore rédigé d'observation pour ce stage.</p>
+    </div>
+  } @else {
+    <div class="liste-observations">
+      @for (observation of observations(); track observation.id) {
+        <article class="observation-item">
+          <div class="observation-entete">
+            @if (observation.type) {
+              <span class="badge badge-type">{{ observation.type }}</span>
+            }
+            @if (observation.dateCreation) {
+              <span class="observation-date">{{ observation.dateCreation | date: 'dd/MM/yyyy' }}</span>
+            }
+          </div>
+          <p class="observation-contenu">{{ observation.contenu }}</p>
+          @if (observation.auteur) {
+            <p class="observation-auteur">— {{ observation.auteur }}</p>
+          }
+        </article>
+      }
+    </div>
+  }
+}

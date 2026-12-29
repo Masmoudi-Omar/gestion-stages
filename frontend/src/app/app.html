@@ -1,0 +1,21 @@
+@if (auth.estConnecte()) {
+  <header class="entete">
+    <div class="entete-contenu">
+      <a class="marque" routerLink="/mes-stages">
+        <span class="marque-pastille">GS</span>
+        <span>Gestion des stages <span class="marque-sous-titre">· Espace étudiant</span></span>
+      </a>
+      <nav class="nav-liens" aria-label="Navigation principale">
+        <a class="nav-lien" routerLink="/mes-stages" routerLinkActive="actif">Mes stages</a>
+      </nav>
+      <div class="entete-utilisateur">
+        <span class="utilisateur-nom">{{ auth.username() }}</span>
+        <button type="button" class="btn btn-entete" (click)="deconnecter()">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+}
+
+<main class="conteneur">
+  <router-outlet />
+</main>

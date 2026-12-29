@@ -1,0 +1,102 @@
+<div class="page-entete">
+  <div>
+    <h1 class="titre-page">Mes stages</h1>
+    <p class="sous-titre-page">Retrouvez votre stage en cours et l'historique de vos expériences.</p>
+  </div>
+</div>
+
+@if (chargement()) {
+  <div class="chargement">Chargement de vos stages…</div>
+}
+
+@if (erreur()) {
+  <div class="alerte alerte-erreur" role="alert">{{ erreur() }}</div>
+  <button type="button" class="btn btn-secondaire" (click)="charger()">Réessayer</button>
+}
+
+@if (!chargement() && !erreur() && stages().length === 0) {
+  <div class="etat-vide">
+    <h3>Aucun stage pour le moment</h3>
+    <p>Votre historique apparaîtra ici dès qu'un stage vous sera affecté.</p>
+  </div>
+}
+
+@if (!chargement() && !erreur() && stageCourant(); as courant) {
+  <section aria-labelledby="titre-stage-courant">
+    <div class="etiquette-courant" id="titre-stage-courant">● Stage en cours</div>
+    <article class="carte carte-stage stage-courant">
+      <div class="carte-stage-entete">
+        <h2 class="carte-stage-titre">{{ courant.sujet }}</h2>
+        <span class="badge" [class]="'badge ' + classeStatut(courant.statut)">
+          {{ libelleStatut(courant.statut) }}
+        </span>
+      </div>
+
+      <div class="carte-stage-meta">
+        @if (courant.entreprise) {
+          <span>🏢 {{ courant.entreprise }}{{ courant.villeEntreprise ? ' · ' + courant.villeEntreprise : '' }}</span>
+        }
+        @if (courant.encadrant) {
+          <span>👤 Encadrant : {{ courant.encadrant }}</span>
+        }
+        @if (courant.anneeUniversitaire) {
+          <span>🎓 {{ courant.anneeUniversitaire }}</span>
+        }
+      </div>
+
+      <div class="progression-ligne">
+        <span>Avancement</span>
+        <span class="progression-valeur">{{ courant.progression }} %</span>
+      </div>
+      <div class="barre-progression" role="progressbar" [attr.aria-valuenow]="courant.progression" aria-valuemin="0" aria-valuemax="100">
+        <div class="barre-remplissage" [style.width.%]="courant.progression"></div>
+      </div>
+
+      <div class="carte-stage-pied">
+        <span class="carte-stage-meta" style="margin: 0">
+          Du {{ courant.dateDebut | date: 'dd/MM/yyyy' }} au {{ courant.dateFin | date: 'dd/MM/yyyy' }}
+        </span>
+        <a class="btn btn-primaire" [routerLink]="['/stages', courant.id]">Ouvrir le détail →</a>
+      </div>
+    </article>
+  </section>
+}
+
+@if (!chargement() && !erreur() && historique().length > 0) {
+  <section class="bloc-section" aria-labelledby="titre-historique">
+    <h2 class="titre-section" id="titre-historique">Historique</h2>
+    <div class="grille">
+      @for (stage of historique(); track stage.id) {
+        <a class="carte carte-stage carte-cliquable" [routerLink]="['/stages', stage.id]">
+          <div class="carte-stage-entete">
+            <h3 class="carte-stage-titre">{{ stage.sujet }}</h3>
+            <span class="badge" [class]="'badge ' + classeStatut(stage.statut)">
+              {{ libelleStatut(stage.statut) }}
+            </span>
+          </div>
+
+          <div class="carte-stage-meta">
+            @if (stage.entreprise) {
+              <span>🏢 {{ stage.entreprise }}{{ stage.villeEntreprise ? ' · ' + stage.villeEntreprise : '' }}</span>
+            }
+            @if (stage.encadrant) {
+              <span>👤 {{ stage.encadrant }}</span>
+            }
+            <span>📅 {{ stage.dateDebut | date: 'dd/MM/yyyy' }} → {{ stage.dateFin | date: 'dd/MM/yyyy' }}</span>
+            @if (stage.anneeUniversitaire) {
+              <span>🎓 {{ stage.anneeUniversitaire }}</span>
+            }
+          </div>
+
+          <div class="progression-ligne">
+            <span>Avancement</span>
+            <span class="progression-valeur">{{ stage.progression }} %</span>
+          </div>
+          <div class="barre-progression">
+            <div [class]="classeRemplissage(stage.statut)" [style.width.%]="stage.progression"></div>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}

@@ -1,0 +1,56 @@
+<section class="page-connexion">
+  <div class="carte carte-connexion">
+    <div class="connexion-entete">
+      <span class="connexion-pastille">GS</span>
+      <h1>Espace étudiant</h1>
+      <p>Connectez-vous pour suivre l'avancement de votre stage.</p>
+    </div>
+
+    @if (erreur()) {
+      <div class="alerte alerte-erreur" role="alert">{{ erreur() }}</div>
+    }
+
+    <form [formGroup]="formulaire" (ngSubmit)="soumettre()" novalidate>
+      <div class="champ">
+        <label class="etiquette" for="username">Identifiant</label>
+        <input
+          id="username"
+          class="saisie"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Ex. sami"
+          [class.invalide]="formulaire.controls.username.touched && formulaire.controls.username.invalid"
+        />
+        @if (formulaire.controls.username.touched && formulaire.controls.username.invalid) {
+          <p class="message-champ">L'identifiant est obligatoire.</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label class="etiquette" for="password">Mot de passe</label>
+        <input
+          id="password"
+          class="saisie"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Votre mot de passe"
+          [class.invalide]="formulaire.controls.password.touched && formulaire.controls.password.invalid"
+        />
+        @if (formulaire.controls.password.touched && formulaire.controls.password.invalid) {
+          <p class="message-champ">Le mot de passe est obligatoire.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primaire btn-large" [disabled]="enCours()">
+        {{ enCours() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <div class="connexion-aide">
+      <strong>Compte de démonstration</strong>
+      <span>Identifiant <code>sami</code> · mot de passe <code>etud123</code></span>
+    </div>
+  </div>
+</section>

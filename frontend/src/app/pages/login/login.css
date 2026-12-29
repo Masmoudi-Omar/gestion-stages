@@ -1,0 +1,66 @@
+.page-connexion {
+  min-height: calc(100vh - 120px);
+  display: grid;
+  place-items: center;
+  padding: 16px 0 40px;
+}
+
+.carte-connexion {
+  width: 100%;
+  max-width: 430px;
+  padding: 32px 32px 26px;
+  box-shadow: var(--ombre);
+}
+
+.connexion-entete {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.connexion-pastille {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #13284f, #25509a);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.connexion-entete h1 {
+  font-size: 1.45rem;
+  margin-bottom: 6px;
+}
+
+.connexion-entete p {
+  color: var(--texte-doux);
+  font-size: 0.94rem;
+}
+
+.connexion-aide {
+  margin-top: 22px;
+  padding: 12px 14px;
+  border-radius: var(--rayon-petit);
+  background: var(--surface-douce);
+  border: 1px solid var(--bordure);
+  display: grid;
+  gap: 3px;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  text-align: center;
+}
+
+.connexion-aide strong {
+  color: var(--texte);
+}
+
+.connexion-aide code {
+  background: #e9eef8;
+  border-radius: 5px;
+  padding: 1px 5px;
+  color: var(--primaire-fonce);
+  font-size: 0.85em;
+}
