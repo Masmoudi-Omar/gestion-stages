@@ -2,10 +2,12 @@ package spring.stage.controller;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.function.Supplier;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -13,7 +15,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,12 +36,13 @@ import spring.stage.repository.EnseignantRepository;
 import spring.stage.repository.EtudiantRepository;
 import spring.stage.service.IAffectationService;
 import spring.stage.service.IEntrepriseService;
+import spring.stage.service.IStageService;
 import spring.stage.service.IUtilisateurService;
 
 /**
  * Espace administrateur pedagogique (SSR Thymeleaf).
- * Gere les etudiants, les enseignants, les entreprises d'accueil et
- * l'affectation d'un encadrant aux stages.
+ * Gere les etudiants, les enseignants, les entreprises d'accueil, la creation
+ * des stages et l'affectation d'un encadrant aux stages.
  */
 @Controller
 @RequestMapping("/admin")
@@ -53,6 +58,9 @@ public class AdminController {
 
     @Autowired
     private IAffectationService affectationService;
+
+    @Autowired
+    private IStageService stageService;
 
     @Autowired
     private EtudiantRepository etudiantRepos;
@@ -359,6 +367,68 @@ public class AdminController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
         return redirigerVers("/admin/entreprises", page, motCle);
+    }
+
+    // ------------------------------------------------------------------ Stages
+
+    /**
+     * Seuls ces champs du stage viennent du formulaire : le statut, l'encadrant et
+     * le suivi ne peuvent pas etre imposes par la requete.
+     * Une annee universitaire laissee vide devient null (champ facultatif).
+     */
+    @InitBinder("stage")
+    public void champsDuStage(WebDataBinder binder) {
+        binder.setAllowedFields("sujet", "dateDebut", "dateFin", "anneeUniversitaire");
+        binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
+    }
+
+    @GetMapping("/stages/form")
+    public String formStage(Model model) {
+        model.addAttribute("stage", new Stage());
+        return afficherFormStage(model, null, null);
+    }
+
+    @PostMapping("/stages/save")
+    public String saveStage(@Valid @ModelAttribute("stage") Stage stage, BindingResult result,
+            @RequestParam(required = false) Long idEtudiant,
+            @RequestParam(required = false) Long idEntreprise,
+            Model model, RedirectAttributes ra) {
+        Etudiant etudiant = etudiantsActifs().stream()
+                .filter(e -> e.getId().equals(idEtudiant)).findFirst().orElse(null);
+        if (etudiant == null)
+            result.reject("global", "Veuillez choisir un etudiant");
+        Entreprise entreprise = entrepriseService.findAll().stream()
+                .filter(e -> e.getId().equals(idEntreprise)).findFirst().orElse(null);
+        if (entreprise == null)
+            result.reject("global", "Veuillez choisir une entreprise");
+        if (result.hasErrors())
+            return afficherFormStage(model, idEtudiant, idEntreprise);
+
+        stage.setEtudiant(etudiant);
+        stage.setEntreprise(entreprise);
+        try {
+            stageService.creer(stage);
+        } catch (IllegalArgumentException e) {
+            result.reject("global", e.getMessage());
+            return afficherFormStage(model, idEtudiant, idEntreprise);
+        }
+        ra.addFlashAttribute("message", "Stage \"" + stage.getSujet()
+                + "\" cree avec succes. Vous pouvez maintenant lui affecter un encadrant.");
+        return "redirect:/admin/affectation";
+    }
+
+    private String afficherFormStage(Model model, Long idEtudiant, Long idEntreprise) {
+        model.addAttribute("etudiants", etudiantsActifs());
+        model.addAttribute("entreprises", entrepriseService.findAll());
+        model.addAttribute("idEtudiant", idEtudiant);
+        model.addAttribute("idEntreprise", idEntreprise);
+        return "admin/formStage";
+    }
+
+    // Un compte desactive ne recoit pas de nouveau stage
+    private List<Etudiant> etudiantsActifs() {
+        return etudiantRepos.findAll(Sort.by("nom", "prenom")).stream()
+                .filter(Etudiant::isActived).toList();
     }
 
     // ------------------------------------------------------------------ Affectation

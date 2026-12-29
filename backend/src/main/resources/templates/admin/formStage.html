@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Nouveau stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h1 class="h3 mb-3">Nouveau stage</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:object="${stage}" th:action="@{/admin/stages/save}" method="post" novalidate>
+                <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label class="form-label" for="sujet">Sujet</label>
+                        <input type="text" id="sujet" class="form-control" maxlength="200"
+                               th:field="*{sujet}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{sujet}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="idEtudiant">Etudiant</label>
+                        <select id="idEtudiant" name="idEtudiant" class="form-select" required>
+                            <option value="">Choisir un etudiant</option>
+                            <option th:each="e : ${etudiants}" th:value="${e.id}"
+                                    th:selected="${e.id == idEtudiant}"
+                                    th:text="${e.nom + ' ' + e.prenom + ' (' + e.matricule + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="idEntreprise">Entreprise d'accueil</label>
+                        <select id="idEntreprise" name="idEntreprise" class="form-select" required>
+                            <option value="">Choisir une entreprise</option>
+                            <option th:each="e : ${entreprises}" th:value="${e.id}"
+                                    th:selected="${e.id == idEntreprise}"
+                                    th:text="${e.raisonSociale}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="dateDebut">Date de debut</label>
+                        <input type="date" id="dateDebut" class="form-control"
+                               th:field="*{dateDebut}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{dateDebut}"></span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="dateFin">Date de fin</label>
+                        <input type="date" id="dateFin" class="form-control"
+                               th:field="*{dateFin}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{dateFin}"></span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="anneeUniversitaire">Annee universitaire (facultatif)</label>
+                        <input type="text" id="anneeUniversitaire" class="form-control" placeholder="2026/2027"
+                               th:field="*{anneeUniversitaire}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{anneeUniversitaire}"></span>
+                    </div>
+                </div>
+
+                <p class="text-muted">Les cinq etapes de suivi sont creees automatiquement. L'encadrant
+                    s'affecte ensuite depuis la page Affectation.</p>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/affectation}">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
