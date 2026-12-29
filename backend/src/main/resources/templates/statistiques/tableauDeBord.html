@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Statistiques</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h1 class="h3 mb-4">Tableau de bord des stages</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-stat shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted text-uppercase small">Total des stages</div>
+                    <div class="card-value" th:text="${totalStages}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card card-stat shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div class="text-muted text-uppercase small">Progression moyenne</div>
+                        <div class="fw-bold" th:text="${progressionMoyenne} + ' %'">0 %</div>
+                    </div>
+                    <div class="progress mt-3" style="height: 1.25rem;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             th:style="|width: ${progressionMoyenne}%|"
+                             th:attr="aria-valuenow=${progressionMoyenne}"
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p class="text-muted small mb-0 mt-2">
+                        Moyenne des etapes validees sur l'ensemble des etapes de chaque stage.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">Stages par statut</div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Statut</th>
+                            <th class="text-end">Nombre</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entree : ${parStatut}">
+                            <td th:text="${entree.key}"></td>
+                            <td class="text-end fw-bold" th:text="${entree.value}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">Stages par entreprise</div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle mb-0" th:if="${!#maps.isEmpty(parEntreprise)}">
+                        <thead>
+                        <tr>
+                            <th>Entreprise</th>
+                            <th class="text-end">Nombre</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entree : ${parEntreprise}">
+                            <td th:text="${entree.key}"></td>
+                            <td class="text-end fw-bold" th:text="${entree.value}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-muted mb-0" th:if="${#maps.isEmpty(parEntreprise)}">
+                        Aucune entreprise enregistree.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">Stages par encadrant</div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle mb-0" th:if="${!#maps.isEmpty(parEncadrant)}">
+                        <thead>
+                        <tr>
+                            <th>Encadrant</th>
+                            <th class="text-end">Nombre</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entree : ${parEncadrant}">
+                            <td th:text="${entree.key}"></td>
+                            <td class="text-end fw-bold" th:text="${entree.value}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-muted mb-0" th:if="${#maps.isEmpty(parEncadrant)}">
+                        Aucun enseignant enregistre.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

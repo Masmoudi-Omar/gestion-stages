@@ -1,0 +1,69 @@
+/* Styles propres au projet, en complement de bootstrap.min.css */
+
+body {
+    background-color: #f8f9fa;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+
+.navbar .nav-link.active {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.red {
+    color: #dc3545;
+}
+
+.card-stat .card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+.badge-statut {
+    font-size: .85rem;
+}
+
+footer {
+    flex-shrink: 0;
+    font-size: .9rem;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0d6efd 0%, #6f42c1 100%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .25);
+}
+
+.error-code {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #0d6efd;
+}

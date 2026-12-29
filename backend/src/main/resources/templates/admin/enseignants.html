@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Enseignants</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Enseignants</h1>
+        <a class="btn btn-success" th:href="@{/admin/enseignants/form}">+ Nouvel enseignant</a>
+    </div>
+
+    <div th:replace="~{fragments/messages :: messages}"></div>
+    <div th:replace="~{fragments/recherche :: recherche(${motCle}, '/admin/enseignants', 'Rechercher par nom')}"></div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Prenom</th>
+                <th>Email</th>
+                <th>Utilisateur</th>
+                <th>Departement</th>
+                <th>Etat</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${pageEnseignants.content}">
+                <td th:text="${e.nom}"></td>
+                <td th:text="${e.prenom}"></td>
+                <td th:text="${e.email}"></td>
+                <td th:text="${e.username}"></td>
+                <td th:text="${e.departement}"></td>
+                <td>
+                    <span class="badge badge-statut"
+                          th:classappend="${e.actived} ? 'bg-success' : 'bg-secondary'"
+                          th:text="${e.actived} ? 'Actif' : 'Desactive'"></span>
+                </td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary"
+                       th:href="@{/admin/enseignants/edit(id=${e.id})}">Modifier</a>
+                    <form th:if="${e.actived}" class="d-inline"
+                          th:action="@{/admin/enseignants/desactiver(id=${e.id}, page=${pageCourante}, motCle=${motCle})}"
+                          method="post" onsubmit="return confirm('Desactiver cet enseignant ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Desactiver</button>
+                    </form>
+                    <form th:unless="${e.actived}" class="d-inline"
+                          th:action="@{/admin/enseignants/activer(id=${e.id}, page=${pageCourante}, motCle=${motCle})}"
+                          method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-success">Activer</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${pageEnseignants.empty}">
+                <td colspan="7" class="text-center text-muted py-4">Aucun enseignant trouve.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:replace="~{fragments/pagination :: pagination(${pageEnseignants}, ${motCle}, '/admin/enseignants')}"></div>
+</div>
+</body>
+</html>

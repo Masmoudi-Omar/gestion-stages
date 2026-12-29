@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="messages">
+    <div class="alert alert-success" role="alert" th:if="${message != null}" th:text="${message}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${erreur != null}" th:text="${erreur}"></div>
+</div>
+</body>
+</html>

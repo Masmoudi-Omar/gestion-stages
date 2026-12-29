@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title layout:title-pattern="$CONTENT_TITLE - Gestion des stages">Gestion des stages</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/mon_style.css}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container flex-wrap">
+        <a class="navbar-brand" th:href="@{/}">Gestion des stages</a>
+
+        <div class="navbar-nav me-auto" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link" th:href="@{/admin/etudiants}">Etudiants</a>
+            <a class="nav-link" th:href="@{/admin/enseignants}">Enseignants</a>
+            <a class="nav-link" th:href="@{/admin/entreprises}">Entreprises</a>
+            <a class="nav-link" th:href="@{/admin/affectation}">Affectation</a>
+            <a class="nav-link" th:href="@{/statistiques}">Statistiques</a>
+        </div>
+
+        <div class="navbar-nav me-auto" sec:authorize="hasRole('ENSEIGNANT')">
+            <a class="nav-link" th:href="@{/enseignant}">Mes etudiants</a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
+            <span class="navbar-text text-light" sec:authentication="name"></span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Deconnexion</button>
+            </form>
+        </div>
+        <div sec:authorize="isAnonymous()">
+            <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Connexion</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <section layout:fragment="content"></section>
+</main>
+
+<footer class="bg-dark text-light py-3 mt-auto">
+    <div class="container text-center">
+        &copy; Gestion des stages &mdash; Architectures logicielles evoluees
+    </div>
+</footer>
+</body>
+</html>
