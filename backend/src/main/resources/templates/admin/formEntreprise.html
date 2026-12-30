@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${creation} ? 'Nouvelle entreprise' : 'Modifier une entreprise'">Formulaire entreprise</title>
+</head>
+<body>
+<div layout:fragment="content"
+     th:with="action=${creation} ? '/admin/entreprises/save' : '/admin/entreprises/update'">
+    <h1 class="h3 mb-3" th:text="${creation} ? 'Nouvelle entreprise' : 'Modifier une entreprise'">Entreprise</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:object="${entreprise}" th:action="@{${action}}" method="post" novalidate>
+                <input type="hidden" th:if="${!creation}" th:field="*{id}"/>
+
+                <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="raisonSociale">Raison sociale</label>
+                        <input type="text" id="raisonSociale" class="form-control"
+                               th:field="*{raisonSociale}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{raisonSociale}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="ville">Ville</label>
+                        <input type="text" id="ville" class="form-control"
+                               th:field="*{ville}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{ville}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="secteur">Secteur</label>
+                        <input type="text" id="secteur" class="form-control"
+                               th:field="*{secteur}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{secteur}"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="contact">Contact</label>
+                        <input type="text" id="contact" class="form-control"
+                               th:field="*{contact}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{contact}"></span>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label" for="adresse">Adresse</label>
+                        <input type="text" id="adresse" class="form-control"
+                               th:field="*{adresse}" th:errorclass="is-invalid"/>
+                        <span class="red" th:errors="*{adresse}"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/entreprises}">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

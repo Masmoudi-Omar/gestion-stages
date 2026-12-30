@@ -1,0 +1,96 @@
+<a class="fil-ariane" [routerLink]="['/stages', idStage]">← Retour au stage</a>
+
+<div class="page-entete">
+  <div>
+    <h1 class="titre-page">Mes étapes</h1>
+    <p class="sous-titre-page">
+      @if (stage(); as s) {
+        {{ s.sujet }} · {{ s.progression }} % d'avancement
+      }
+    </p>
+  </div>
+</div>
+
+@if (chargement()) {
+  <div class="chargement">Chargement des étapes…</div>
+}
+
+@if (erreur()) {
+  <div class="alerte alerte-erreur" role="alert">{{ erreur() }}</div>
+}
+
+@if (message()) {
+  <div class="alerte alerte-succes" role="status">{{ message() }}</div>
+}
+
+@if (erreurAction()) {
+  <div class="alerte alerte-erreur" role="alert">{{ erreurAction() }}</div>
+}
+
+@if (!chargement() && !erreur() && stage(); as s) {
+  <div class="carte carte-corps bloc-avancement">
+    <div class="progression-ligne">
+      <span>Avancement du stage</span>
+      <span class="progression-valeur">{{ s.progression }} %</span>
+    </div>
+    <div class="barre-progression" role="progressbar" [attr.aria-valuenow]="s.progression" aria-valuemin="0" aria-valuemax="100">
+      <div
+        [class]="s.statut === 'TERMINE' ? 'barre-remplissage termine' : 'barre-remplissage'"
+        [style.width.%]="s.progression"
+      ></div>
+    </div>
+  </div>
+
+  @if (stageClos()) {
+    <div class="alerte alerte-info">
+      Ce stage est {{ s.statut === 'TERMINE' ? 'terminé' : 'annulé' }} : les étapes ne peuvent plus être modifiées.
+    </div>
+  }
+
+  @if (etapes().length === 0) {
+    <div class="etat-vide">
+      <h3>Aucune étape</h3>
+      <p>Les étapes de ce stage n'ont pas encore été générées.</p>
+    </div>
+  } @else {
+    <div class="liste-etapes">
+      @for (etape of etapes(); track etape.id) {
+        <article
+          class="etape-item"
+          [class.etape-validee]="etape.statut === 'VALIDEE'"
+          [class.etape-rejetee]="etape.statut === 'REJETEE'"
+        >
+          <div class="etape-numero" aria-hidden="true">{{ etape.ordre }}</div>
+          <div class="etape-contenu">
+            <div class="etape-entete">
+              <h3>{{ etape.libelle }}</h3>
+              <span class="badge" [class]="'badge ' + classeStatut(etape.statut)">
+                {{ libelleStatut(etape.statut) }}
+              </span>
+            </div>
+            <p class="etape-description">{{ texteEtat(etape.statut) }}</p>
+            @if (etape.dateValidation) {
+              <p class="etape-meta">Validée le {{ etape.dateValidation | date: 'dd/MM/yyyy' }}</p>
+            }
+            @if (etape.dateEcheance) {
+              <p class="etape-meta">Échéance : {{ etape.dateEcheance | date: 'dd/MM/yyyy' }}</p>
+            }
+          </div>
+
+          @if (peutSoumettre(etape)) {
+            <div class="etape-actions">
+              <button
+                type="button"
+                class="btn btn-primaire"
+                [disabled]="enCoursId() !== null"
+                (click)="soumettre(etape)"
+              >
+                {{ enCoursId() === etape.id ? 'Envoi…' : 'Soumettre' }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "Gestion des stages — API étudiant (CSR)",
+    "description": "Collection Postman (importable dans ARC) du contrat docs/api-contract.md. Lancer d'abord « Connexion » : le jeton JWT est enregistré dans la variable de collection {{token}} et envoyé en Bearer par les autres requêtes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "idStage", "value": "2" },
+    { "key": "idEtape", "value": "9" },
+    { "key": "idLivrable", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Connexion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 et jeton present', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.token).to.be.a('string').and.not.empty;",
+              "  pm.collectionVariables.set('token', json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"sami\",\n  \"password\": \"etud123\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "description": "Récupère {token, username, roles}. Le script de test enregistre le jeton dans {{token}}."
+      }
+    },
+    {
+      "name": "Stages — historique",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/stages", "host": ["{{baseUrl}}"], "path": ["api", "stages"] },
+        "description": "StageDTO[] de l'étudiant connecté, du plus récent au plus ancien."
+      }
+    },
+    {
+      "name": "Stages — détail",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/stages/{{idStage}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stages", "{{idStage}}"]
+        },
+        "description": "StageDTO du stage {{idStage}}. 403 s'il appartient à un autre étudiant."
+      }
+    },
+    {
+      "name": "Étapes — liste",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/stages/{{idStage}}/etapes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stages", "{{idStage}}", "etapes"]
+        },
+        "description": "EtapeDTO[] triées par ordre croissant."
+      }
+    },
+    {
+      "name": "Étapes — soumettre",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/etapes/{{idEtape}}/soumettre",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "etapes", "{{idEtape}}", "soumettre"]
+        },
+        "description": "Sans corps. EN_ATTENTE ou REJETEE -> SOUMISE. 409 si l'étape est déjà SOUMISE/VALIDEE ou le stage clos."
+      }
+    },
+    {
+      "name": "Livrables — liste",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/stages/{{idStage}}/livrables",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stages", "{{idStage}}", "livrables"]
+        },
+        "description": "LivrableDTO[] du stage, du plus récent au plus ancien."
+      }
+    },
+    {
+      "name": "Livrables — ajouter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 et livrable cree', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.id).to.be.a('number');",
+              "  pm.collectionVariables.set('idLivrable', String(json.id));",
+              "  pm.collectionVariables.set('idStage', String(json.stageId));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Maquette\",\n  \"description\": \"Ecrans principaux\",\n  \"lien\": \"https://exemple.tn/maquette\",\n  \"stageId\": {{idStage}}\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/livrables", "host": ["{{baseUrl}}"], "path": ["api", "livrables"] },
+        "description": "201 + LivrableDTO. 400 si titre/lien invalides (titre 2–100, lien http(s)://, description ≤ 500). Enregistre l'id créé dans {{idLivrable}}."
+      }
+    },
+    {
+      "name": "Livrables — modifier",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Maquette v2\",\n  \"description\": \"Ecrans valides\",\n  \"lien\": \"https://exemple.tn/maquette-v2\",\n  \"stageId\": {{idStage}}\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/livrables/{{idLivrable}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "livrables", "{{idLivrable}}"]
+        },
+        "description": "Modifie titre, description et lien. L'id, le stage et la date de dépôt ne changent pas."
+      }
+    },
+    {
+      "name": "Livrables — supprimer",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/livrables/{{idLivrable}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "livrables", "{{idLivrable}}"]
+        },
+        "description": "204 No Content. 404 si le livrable n'existe pas, 403 s'il appartient à un autre étudiant."
+      }
+    },
+    {
+      "name": "Observations — liste",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/stages/{{idStage}}/observations",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stages", "{{idStage}}", "observations"]
+        },
+        "description": "ObservationDTO[] de la plus récente à la plus ancienne."
+      }
+    }
+  ]
+}

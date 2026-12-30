@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{enseignant/fragments :: head('Mes étudiants')}"></head>
+<body>
+<header th:replace="~{enseignant/fragments :: entete(${enseignant}, 'etudiants')}"></header>
+<main>
+    <h1>Mes étudiants</h1>
+    <p class="sous-titre"
+       th:text="|Étudiants dont ${enseignant.prenom} ${enseignant.nom} encadre au moins un stage, avec leur historique complet.|">
+        Étudiants encadrés
+    </p>
+    <div th:replace="~{enseignant/fragments :: messages}"></div>
+
+    <div class="carte" th:if="${#lists.isEmpty(etudiants)}">
+        <p class="vide">Aucun étudiant ne vous est affecté pour le moment.</p>
+    </div>
+
+    <div class="carte" th:each="etudiant : ${etudiants}">
+        <div class="filet">
+            <div>
+                <h2 th:text="|${etudiant.prenom} ${etudiant.nom}|">Étudiant</h2>
+                <p class="meta"
+                   th:text="|Matricule ${etudiant.matricule} · ${etudiant.filiere} · ${etudiant.email}|">
+                    Matricule · filière · email
+                </p>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sujet</th>
+                    <th>Année</th>
+                    <th>Période</th>
+                    <th>Statut</th>
+                    <th>Progression</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="stage : ${historiques[etudiant.id]}">
+                    <td th:text="${stage.sujet}">Sujet</td>
+                    <td th:text="${stage.anneeUniversitaire}">2025/2026</td>
+                    <td th:text="|${#dates.format(stage.dateDebut, 'dd/MM/yyyy')} → ${#dates.format(stage.dateFin, 'dd/MM/yyyy')}|">
+                        dates
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="|statut-${#strings.toLowerCase(stage.statut.name())}|"
+                              th:text="${stage.statut}">EN_COURS</span>
+                    </td>
+                    <td>
+                        <div class="progression" th:title="|${progressions[stage.id]} %|">
+                            <div class="progression-remplie"
+                                 th:style="|width:${progressions[stage.id]}%|"></div>
+                        </div>
+                        <span class="meta" th:text="|${progressions[stage.id]} %|">0 %</span>
+                    </td>
+                    <td>
+                        <!-- Seuls les stages que l'enseignant encadre lui-meme sont ouvrables. -->
+                        <a th:if="${stage.encadrant != null and stage.encadrant.id == enseignant.id}"
+                           th:href="@{/enseignant/stage/{id}(id=${stage.id})}"
+                           class="btn btn-primaire btn-petit">Ouvrir la fiche</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

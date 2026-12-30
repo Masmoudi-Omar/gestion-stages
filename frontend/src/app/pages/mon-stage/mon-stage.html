@@ -1,0 +1,127 @@
+<a class="fil-ariane" routerLink="/mes-stages">← Mes stages</a>
+
+@if (chargement()) {
+  <div class="chargement">Chargement du stage…</div>
+}
+
+@if (erreur()) {
+  <div class="alerte alerte-erreur" role="alert">{{ erreur() }}</div>
+  <a class="btn btn-secondaire" routerLink="/mes-stages">Retour à mes stages</a>
+}
+
+@if (!chargement() && !erreur() && stage(); as s) {
+  <div class="page-entete">
+    <div>
+      <h1 class="titre-page">{{ s.sujet }}</h1>
+      <p class="sous-titre-page">
+        {{ s.entreprise || 'Entreprise non affectée' }}{{ s.villeEntreprise ? ' · ' + s.villeEntreprise : '' }}
+        @if (s.anneeUniversitaire) {
+          · Année {{ s.anneeUniversitaire }}
+        }
+      </p>
+    </div>
+    <span class="badge" [class]="'badge ' + classeStatutStage(s.statut)">
+      {{ libelleStatutStage(s.statut) }}
+    </span>
+  </div>
+
+  <div class="grille-details">
+    <div class="grille">
+      <section class="carte carte-corps">
+        <h2 class="titre-section">Informations du stage</h2>
+        <div class="infos-grille">
+          <div>
+            <div class="info-libelle">Sujet</div>
+            <div class="info-valeur">{{ s.sujet }}</div>
+          </div>
+          <div>
+            <div class="info-libelle">Statut</div>
+            <div class="info-valeur">{{ libelleStatutStage(s.statut) }}</div>
+          </div>
+          <div>
+            <div class="info-libelle">Période</div>
+            <div class="info-valeur">
+              Du {{ s.dateDebut | date: 'dd/MM/yyyy' }} au {{ s.dateFin | date: 'dd/MM/yyyy' }}
+            </div>
+          </div>
+          <div>
+            <div class="info-libelle">Année universitaire</div>
+            <div class="info-valeur">{{ s.anneeUniversitaire || '—' }}</div>
+          </div>
+          <div>
+            <div class="info-libelle">Entreprise d'accueil</div>
+            <div class="info-valeur">
+              {{ s.entreprise || 'Non affectée' }}{{ s.villeEntreprise ? ' (' + s.villeEntreprise + ')' : '' }}
+            </div>
+          </div>
+          <div>
+            <div class="info-libelle">Enseignant encadrant</div>
+            <div class="info-valeur">{{ s.encadrant || 'Non affecté' }}</div>
+          </div>
+        </div>
+
+        <div class="bloc-section">
+          <div class="progression-ligne">
+            <span>Avancement global</span>
+            <span class="progression-valeur">{{ s.progression }} %</span>
+          </div>
+          <div class="barre-progression" role="progressbar" [attr.aria-valuenow]="s.progression" aria-valuemin="0" aria-valuemax="100">
+            <div
+              [class]="s.statut === 'TERMINE' ? 'barre-remplissage termine' : 'barre-remplissage'"
+              [style.width.%]="s.progression"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="carte carte-corps">
+        <div class="section-entete">
+          <h2 class="titre-section">Étapes de progression</h2>
+          <a class="lien-section" [routerLink]="['/stages', s.id, 'etapes']">Gérer mes étapes →</a>
+        </div>
+        @if (etapes().length === 0) {
+          <p class="texte-doux">Aucune étape n'est définie pour ce stage.</p>
+        } @else {
+          <ul class="resume-etapes">
+            @for (etape of etapes(); track etape.id) {
+              <li>
+                <span>{{ etape.ordre }}. {{ etape.libelle }}</span>
+                <span class="badge" [class]="'badge ' + classeStatutEtape(etape.statut)">
+                  {{ libelleStatutEtape(etape.statut) }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <aside class="grille" aria-label="Accès rapide">
+      <a class="carte carte-cliquable carte-action" [routerLink]="['/stages', s.id, 'etapes']">
+        <div>
+          <div class="carte-action-titre">Mes étapes</div>
+          <div class="carte-action-meta">
+            {{ etapesValidees() }} / {{ etapes().length }} validée{{ etapesValidees() > 1 ? 's' : '' }}
+          </div>
+        </div>
+        <span class="carte-action-fleche" aria-hidden="true">→</span>
+      </a>
+
+      <a class="carte carte-cliquable carte-action" [routerLink]="['/stages', s.id, 'livrables']">
+        <div>
+          <div class="carte-action-titre">Mes livrables</div>
+          <div class="carte-action-meta">{{ livrables().length }} livrable{{ livrables().length > 1 ? 's' : '' }} déposé{{ livrables().length > 1 ? 's' : '' }}</div>
+        </div>
+        <span class="carte-action-fleche" aria-hidden="true">→</span>
+      </a>
+
+      <a class="carte carte-cliquable carte-action" [routerLink]="['/stages', s.id, 'observations']">
+        <div>
+          <div class="carte-action-titre">Observations</div>
+          <div class="carte-action-meta">{{ observations().length }} observation{{ observations().length > 1 ? 's' : '' }} de l'encadrant</div>
+        </div>
+        <span class="carte-action-fleche" aria-hidden="true">→</span>
+      </a>
+    </aside>
+  </div>
+}
